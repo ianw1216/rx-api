@@ -11,7 +11,9 @@ const patients = [
     eta: 'Today between 2:30 and 4pm',
     address: '14 Acacia Ave, Remuera',
     refills: '2 of 3, next refill due 8 July 2025',
-    prescriber: 'Dr. Lisa Chen, Auckland City Medical'
+    prescriber: 'Dr. Lisa Chen, Auckland City Medical',
+    instructions: 'Take one tablet twice daily with meals',
+    copay: 'Southern Cross, $5.00 co-pay'
   },
   {
     phone: '+64215550102',
@@ -21,17 +23,21 @@ const patients = [
     eta: 'Available now, or courier today between 3:30 and 5pm',
     address: '22 Oak Rd, Epsom',
     refills: '1 of 2, next refill due 9 May 2025',
-    prescriber: 'Dr. Sam Park, Greenlane Medical'
+    prescriber: 'Dr. Sam Park, Greenlane Medical',
+    instructions: 'Take one tablet at night with or without food',
+    copay: 'NIB, $3.00 co-pay'
   },
   {
     phone: '+64215550103',
     name: 'Aroha Parata',
     drug: 'Salbutamol inhaler 100mcg',
     status: 'Delivered',
-    eta: 'Delivered yesterday 8 April at 4:12pm, signed by recipient',
+    eta: 'Delivered 8 April at 4:12pm, signed by recipient',
     address: '7 Fern Ct, Henderson',
     refills: '3 of 3, next refill due 8 January 2026',
-    prescriber: 'Dr. Emma Wilson, Henderson Clinic'
+    prescriber: 'Dr. Emma Wilson, Henderson Clinic',
+    instructions: 'Use 1 to 2 puffs as needed for breathlessness, maximum 8 puffs per day',
+    copay: 'AIA, no co-pay'
   },
   {
     phone: '+64215550104',
@@ -40,8 +46,10 @@ const patients = [
     status: 'Pending prescriber verification',
     eta: 'Estimated dispatch tomorrow once verification is complete',
     address: '56 Beach Rd, Takapuna',
-    refills: '0 of 1, renewal needed',
-    prescriber: 'Dr. James Patel, North Shore Medical'
+    refills: '0 of 1, renewal needed — please contact your doctor',
+    prescriber: 'Dr. James Patel, North Shore Medical',
+    instructions: 'Take one tablet once daily in the morning',
+    copay: 'Southern Cross, $7.50 co-pay'
   },
   {
     phone: '+64215550105',
@@ -51,7 +59,69 @@ const patients = [
     eta: 'Today between 2:30 and 4pm',
     address: '3 Grey St, Ponsonby',
     refills: '2 of 4, next refill due 9 May 2025',
-    prescriber: 'Dr. Priya Mehta, Ponsonby Road Clinic'
+    prescriber: 'Dr. Priya Mehta, Ponsonby Road Clinic',
+    instructions: 'Take one tablet once daily in the morning with food',
+    copay: 'Uninsured, $15.00 full price'
+  },
+  {
+    phone: '+64215550106',
+    name: 'Thomas Brennan',
+    drug: 'Amoxicillin 500mg',
+    status: 'Out for delivery',
+    eta: 'Today between 1:00 and 2:30pm',
+    address: '9 Rata St, Mount Eden',
+    refills: '0 of 0, one-time course — no refills available',
+    prescriber: 'Dr. Rachel Moore, Eden Medical Centre',
+    instructions: 'Take one capsule three times daily for 7 days, finish the full course',
+    copay: 'Southern Cross, $5.00 co-pay'
+  },
+  {
+    phone: '+64215550107',
+    name: 'Fatima Al-Hassan',
+    drug: 'Levothyroxine 50mcg',
+    status: 'Ready for pickup at the pharmacy',
+    eta: 'Available now at PharmaCo Newmarket',
+    address: '31 Clifton Rd, Herne Bay',
+    refills: '5 of 6, next refill due 9 October 2025',
+    prescriber: 'Dr. Oliver Grant, Auckland Endocrinology',
+    instructions: 'Take one tablet every morning on an empty stomach, 30 minutes before food',
+    copay: 'NIB, $3.00 co-pay'
+  },
+  {
+    phone: '+64215550108',
+    name: 'Samuel Okafor',
+    drug: 'Amlodipine 5mg',
+    status: 'Delivered',
+    eta: 'Delivered 7 April at 2:45pm, signed by recipient',
+    address: '18 Kohimarama Rd, Kohimarama',
+    refills: '4 of 6, next refill due 7 July 2025',
+    prescriber: 'Dr. Susan Lim, Kohimarama Family Practice',
+    instructions: 'Take one tablet once daily at the same time each day',
+    copay: 'AIA, no co-pay'
+  },
+  {
+    phone: '+64215550109',
+    name: 'Grace Tuilagi',
+    drug: 'Omeprazole 20mg',
+    status: 'Pending prescriber verification',
+    eta: 'Estimated dispatch within 24 hours',
+    address: '44 Captain Springs Rd, Otahuhu',
+    refills: '1 of 2, next refill due 9 June 2025',
+    prescriber: 'Dr. Henry Faleolo, Otahuhu Medical',
+    instructions: 'Take one capsule once daily before breakfast',
+    copay: 'Uninsured, $10.00 full price'
+  },
+  {
+    phone: '+64215550110',
+    name: 'Liam Fitzgerald',
+    drug: 'Ventolin inhaler 100mcg',
+    status: 'Out for delivery',
+    eta: 'Today between 3:00 and 4:30pm',
+    address: '2 Jervois Rd, Herne Bay',
+    refills: '2 of 3, next refill due 9 August 2025',
+    prescriber: 'Dr. Natalie Brooks, City Respiratory Clinic',
+    instructions: 'Use 1 to 2 puffs as needed, shake well before use',
+    copay: 'Southern Cross, $5.00 co-pay'
   }
 ]
 
@@ -77,6 +147,8 @@ app.post('/retell-llm', async (req, res) => {
 - Estimated delivery: ${patient.eta}
 - Delivery address: ${patient.address}
 - Refills remaining: ${patient.refills}
+- Dosage instructions: ${patient.instructions}
+- Insurance and co-pay: ${patient.copay}
 - Prescriber: ${patient.prescriber}`
   }
 
@@ -89,7 +161,6 @@ Answer questions about their prescription using only the details above.
 If asked something you don't know, say the pharmacist will follow up shortly.
 Do not read out lists — speak in natural flowing sentences.`
 
-  // Format transcript for the LLM
   const messages = (transcript || []).map(t => ({
     role: t.role === 'agent' ? 'assistant' : 'user',
     content: t.content
@@ -116,7 +187,7 @@ Do not read out lists — speak in natural flowing sentences.`
     })
 
     const data = await llmRes.json()
-    const text = data.content?.[0]?.text || "I'm sorry, I couldn't retrieve that information. Please hold while I connect you to a pharmacist."
+    const text = data.content?.[0]?.text || "I'm sorry, I couldn't retrieve that information right now. Please hold while I connect you to a pharmacist."
 
     res.json({ response_id, content: text, content_complete: true, end_call: false })
   } catch (err) {
